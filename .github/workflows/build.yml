@@ -1,0 +1,32 @@
+name: APK yig'ish
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zipni ochish
+        run: unzip -q Eslatma-Android.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: APK yig'ish
+        working-directory: eslatma-android
+        run: gradle assembleDebug --no-daemon
+      - run: cp eslatma-android/app/build/outputs/apk/debug/app-debug.apk Eslatma.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eslatma-APK
+          path: Eslatma.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.${{ github.run_number }}" Eslatma.apk --title "Eslatma 1.${{ github.run_number }}" --notes "Eslatma.apk faylini telefoningizga yuklab oling va o'rnating."
